@@ -336,7 +336,7 @@
       "id": "remove-tariffs-on-us-exports-20261123",
       "word": "remove tariffs on US exports",
       "example": "The deal would remove tariffs on US exports.",
-      "meaning": "取消对美国出口商品征收的关税。",
+      "meaning": "取消对美国出口商品征收的关税。remove = 移除、拿走、取消；适用范围广。对比 do away with：常指正式废除制度、规则或做法。",
       "memory": ""
     },
     {
@@ -387,6 +387,20 @@
       "example": "I distilled the difference between coaching and training into one simple idea.",
       "meaning": "提炼；萃取精华。比 summarize 更强调从复杂内容中提取核心、本质。",
       "memory": "联想 de-/di- + still：一滴一滴流下来 → 蒸馏 → 提炼观点或信息的精华。（记忆联想，不是严格词源。）"
+    },
+    {
+      "id": "do-away-with-20261202",
+      "word": "do away with",
+      "example": "The government did away with the old regulations.",
+      "meaning": "废除；取消；消除。常用于制度、规则、限制或旧做法。对比 remove：更强调把某制度/做法废除。",
+      "memory": "do away with ≈ 把旧东西彻底处理掉 → 废除、取消。"
+    },
+    {
+      "id": "remove-20261202",
+      "word": "remove",
+      "example": "The company removed the outdated policy.",
+      "meaning": "移除；拿走；去掉；取消。适用范围广，可用于物品、人员、障碍或规则。",
+      "memory": "remove = move away（联想）→ 移开、拿走。"
     }
   ]
 }
