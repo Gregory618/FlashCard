@@ -443,6 +443,13 @@
       "example": "Take the escalator, not the elevator. Tensions are escalating.",
       "meaning": "escalator = 自动扶梯；elevator = 电梯；escalate = 升级、加剧。",
       "memory": "escalator 与 escalate 都与拉丁语 scala（梯子、阶梯）有关；elevator 来自 elevate（升高）。事情像沿阶梯往上走 → escalate。"
+    },
+    {
+      "id": "intercept-20261203",
+      "word": "intercept",
+      "example": "The military intercepts drones and missiles.",
+      "meaning": "拦截、截获；intercept a missile/drone = 拦截导弹/无人机；intercept a message = 截获信息；intercept a phone call = 截听电话。",
+      "memory": "inter（在中间）+ cept（取、抓）→ 在途中截下来。"
     }
   ]
 }
