@@ -83,9 +83,10 @@ function exportBackup(){
 async function importBackup(file){
   const data=JSON.parse(await file.text());
   if(!data||!Array.isArray(data.cards))throw new Error('不是有效的英语闪卡备份。');
-  cards=data.cards.map(c=>({id:c.id||slug(c.word||c.front||''),word:c.word||String(c.front||'').split('\n')[0],example:c.example||String(c.front||'').split('\n').slice(1).join(' ').trim(),meaning:c.meaning||c.back||'',memory:c.memory||''}));
+  allCards=data.cards.map(c=>({id:c.id||slug(c.word||c.front||''),word:c.word||String(c.front||'').split('\\n')[0],example:c.example||String(c.front||'').split('\\n').slice(1).join(' ').trim(),meaning:c.meaning||c.back||'',memory:c.memory||'',image:c.image||''}));
+  deletedCardIds=Array.isArray(data.deletedCardIds)?data.deletedCardIds:[]; saveDeletedCards(); applyDeletedFilter();
   progress=data.progress&&typeof data.progress==='object'?data.progress:{};
-  saveProgress();setDashboard();buildQueue();renderCard();
+  saveProgress();setDashboard();buildQueue();renderCard();renderLibrary();
 }
 function slug(s){ return String(s).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'-'+Date.now().toString(36); }
 async function init(){
