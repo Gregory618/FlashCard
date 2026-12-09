@@ -1,4 +1,4 @@
-const CACHE = 'english-flashcard-v2';
+const CACHE = 'english-flashcard-v3';
 const CACHE_PREFIX = 'english-flashcard-';
 const ASSETS = [
   './',
