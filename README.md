@@ -11,7 +11,7 @@ A native WeChat Mini Program for contextual English vocabulary learning and spac
 - **Daily dashboard:** due-card count, vocabulary count and review progress.
 - **Vocabulary library:** browse and search words, example sentences and meanings.
 - **Local persistence:** cards and review history are stored on the device using WeChat local storage.
-- **Starter vocabulary:** 24 words and phrases from the learner's current deck.
+- **Starter vocabulary:** 26 words and phrases, including `compelling` and `compel`.
 
 ## Run locally
 
@@ -27,8 +27,8 @@ A native WeChat Mini Program for contextual English vocabulary learning and spac
 - `miniprogram/pages/review`: flip-card practice and recall grading
 - `miniprogram/pages/library`: searchable vocabulary library
 - `miniprogram/utils/scheduler.js`: spaced-repetition scheduling
-- `miniprogram/utils/seed.js`: starter vocabulary data
+- `miniprogram/utils/seed.js`: runtime starter vocabulary data and versioned seed updates
 
 ## Current limitations / next steps
 
-V1 stores data locally on one device. Card creation/editing, JSON import/export, cloud sync, account login and authorized subscription-message reminders are planned for later iterations. WeChat subscription messages require explicit user authorization and are not unrestricted daily push notifications.
+V1 stores data locally on one device. New vocabulary seed releases are merged into existing local decks by a versioned, duplicate-safe migration that preserves review history. Card creation/editing, JSON import/export, cloud sync, account login and authorized subscription-message reminders are planned for later iterations. WeChat subscription messages require explicit user authorization and are not unrestricted daily push notifications.
