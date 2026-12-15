@@ -1,0 +1,11 @@
+{
+  "name": "english-flashcard",
+  "version": "2.0.0",
+  "private": true,
+  "description": "English FlashCard — contextual English vocabulary with spaced repetition (web PWA + WeChat Mini Program)",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "validate": "node scripts/build.mjs --check",
+    "test": "node --test"
+  }
+}

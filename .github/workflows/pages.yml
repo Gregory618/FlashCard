@@ -19,6 +19,10 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v6
+      - name: Validate vocabulary source, generated files and scheduler tests
+        run: |
+          node --test
+          node scripts/build.mjs --check
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload web app

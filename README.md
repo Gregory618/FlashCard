@@ -1,34 +1,57 @@
 # English FlashCard
 
-A native WeChat Mini Program for contextual English vocabulary learning and spaced repetition.
+Contextual English vocabulary learning with spaced repetition. The repository ships two clients backed by **one vocabulary source** and **one scheduler**:
 
-## Implemented in V1
+- **Web / PWA** (`docs/`) — deployed to GitHub Pages
+- **WeChat Mini Program** (`miniprogram/`) — import the repository root in WeChat Developer Tools; `project.config.json` points `miniprogramRoot` to `miniprogram/`
 
-- **Card front:** English word/phrase and its full English example sentence only.
-- **Card back:** Chinese meaning, synonyms/related words and usage notes.
-- **Spaced repetition:** 1, 2, 4, 7, 15, 30 and 60-day intervals after successful recall.
-- **Recall grading:** remembered cards move to the next interval; forgotten cards return the next day.
-- **Daily dashboard:** due-card count, vocabulary count and review progress.
-- **Vocabulary library:** browse and search words, example sentences and meanings.
-- **Local persistence:** cards and review history are stored on the device using WeChat local storage.
-- **Starter vocabulary:** 26 words and phrases, including `compelling` and `compel`.
+## Single source of truth
+
+All vocabulary lives in `data/cards.source.json` (currently 86 cards). **Never edit the generated files by hand.**
+
+| File | Role |
+|---|---|
+| `data/cards.source.json` | Only place to add / edit cards |
+| `shared/srs.js` | Spaced-repetition scheduler (interval, due date, stats, date formatting) |
+| `scripts/build.mjs` | Validates the source and generates everything below |
+| `scripts/sw.template.js` | Service-worker template; cache version is content-hashed at build time |
+| `tests/srs.test.mjs` | Scheduler unit tests (`node --test tests/`) |
+| `docs/data/cards.json` | *Generated* — web deck |
+| `docs/srs.js` | *Generated* — copy of `shared/srs.js` |
+| `docs/sw.js` | *Generated* — from the template + asset hash |
+| `miniprogram/utils/seed.js` | *Generated* — Mini Program deck |
+| `miniprogram/utils/srs.js` | *Generated* — copy of `shared/srs.js` |
+
+## Adding or editing a card
+
+1. Edit **only** `data/cards.source.json`. Required fields: `id`, `word`, `example`, `meaning`, `memory`, `synonyms`, `notes`, `image`, `addedIn`.
+   - `id` must stay stable for the life of the card (progress is keyed by it). Never regenerate an existing id.
+   - `word` is the target word/phrase shown on the card front; it must not equal `example`.
+2. Run `node scripts/build.mjs` and commit the generated files together with the source change.
+3. CI (`pages.yml`) runs `node --test tests/` and `node scripts/build.mjs --check` before deploying; stale generated files or invalid source fail the deploy.
+
+Quick check before committing: `npm run validate`.
+
+## Card schema
+
+`{ id, word, example, meaning, memory, synonyms, notes, image, addedIn }` — both clients read the same fields. `synonyms` is a `; `-separated string. `memory` holds mnemonic / word-family notes; `synonyms` and `notes` hold related words and usage notes.
+
+## Features
+
+- **Card front:** English word/phrase (large) and its English example sentence.
+- **Card back:** Chinese meaning, mnemonic (`memory`), synonyms/related words and usage notes.
+- **Spaced repetition (shared by both clients):** first success → 1 day, then 2, 4, 7, 15, 30, 60 days; a forgotten card returns the next day and resets to stage −1; dashboard stats are due / reviewed / total.
+- **Local persistence:** review progress is stored per device — web in `localStorage` under `english-flashcard.progress.v2`, Mini Program in `efc_progress` — keyed by card id, separate from vocabulary content.
+- **Backup:** web "导出进度" writes `{ schemaVersion, exportedAt, progress, deletedCardIds }` (no vocabulary). Import merges by id and never rolls back the deck.
+- **Per-device deletion (web):** hidden card ids live in `english-flashcard.deleted.v1` and travel with the backup.
 
 ## Run locally
 
-1. Install [微信开发者工具](https://developers.weixin.qq.com/miniprogram/dev/devtools/download.html).
-2. Import this repository folder as a Mini Program project.
-3. The project currently uses the WeChat tourist/test AppID for local development. Replace it with your own AppID when publishing.
-4. Compile and preview in WeChat Developer Tools.
+**Web:** serve `docs/` (e.g. `npx serve docs`) or just open deployed GitHub Pages.
 
-## Project structure
+**Mini Program:** install [微信开发者工具](https://developers.weixin.qq.com/miniprogram/dev/devtools/download.html), import this repository folder, compile. Existing devices that installed the old version are migrated automatically on launch: progress stored inside `efc_cards` (old `seed-N` ids) is remapped to the new ids by word; `efc_cards` itself is no longer used.
 
-- `miniprogram/app.js`, `app.json`, `app.wxss`: application shell
-- `miniprogram/pages/index`: daily review dashboard
-- `miniprogram/pages/review`: flip-card practice and recall grading
-- `miniprogram/pages/library`: searchable vocabulary library
-- `miniprogram/utils/scheduler.js`: spaced-repetition scheduling
-- `miniprogram/utils/seed.js`: runtime starter vocabulary data and versioned seed updates
+## Notes
 
-## Current limitations / next steps
-
-V1 stores data locally on one device. New vocabulary seed releases are merged into existing local decks by a versioned, duplicate-safe migration that preserves review history. Card creation/editing, JSON import/export, cloud sync, account login and authorized subscription-message reminders are planned for later iterations. WeChat subscription messages require explicit user authorization and are not unrestricted daily push notifications.
+- `docs/README.md` describes the web/PWA client.
+- The old root-level V1 Mini Program (`pages/`, `utils/`, `data/seed.js`) and `miniprogram/utils/scheduler.js` were removed in the V2 consolidation; do not re-create them.

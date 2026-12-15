@@ -15,7 +15,7 @@
 <main class="container">
 <section class="dashboard">
 <div class="stat"><span id="dueCount">0</span><small>今日到期</small></div>
-<div class="stat"><span id="knownCount">0</span><small>已掌握</small></div>
+<div class="stat"><span id="reviewedCount">0</span><small>已复习</small></div>
 <div class="stat"><span id="totalCount">0</span><small>词卡总数</small></div>
 <button id="reviewBtn" class="primary" type="button">开始复习</button>
 <button id="libraryBtn" class="secondary" type="button">词库</button>
@@ -26,8 +26,12 @@
 <article id="card" class="flashcard hidden" tabindex="0" aria-label="英语闪卡">
 <div class="card-top"><span id="progressLabel">1 / 1</span><span id="dueLabel"></span></div>
 <div id="front" class="card-face"><div id="word" class="word"></div><div id="example" class="example"></div></div>
-<div id="back" class="card-face hidden"><div class="label">Meaning</div><div id="meaning" class="meaning"></div><div id="memoryWrap" class="memory-wrap hidden"><div class="label">Memory</div><div id="memory" class="memory"></div>
-<img id="memoryImage" class="memory-image hidden" alt="Memory illustration"></div></div>
+<div id="back" class="card-face hidden"><div class="label">Meaning</div><div id="meaning" class="meaning"></div>
+<div id="memoryWrap" class="memory-wrap hidden"><div class="label">Memory</div><div id="memory" class="memory"></div>
+<img id="memoryImage" class="memory-image hidden" alt="Memory illustration"></div>
+<div id="synonymsWrap" class="memory-wrap hidden"><div class="label">Synonyms &amp; related words</div><div id="synonyms" class="detail"></div></div>
+<div id="notesWrap" class="memory-wrap hidden"><div class="label">Usage notes</div><div id="notes" class="detail"></div></div>
+</div>
 <button id="flipBtn" class="flip-btn" type="button">点击翻卡</button>
 </article>
 <div id="gradeBar" class="grade-bar hidden"><button id="missedBtn" class="grade missed" type="button">× 忘记了</button><button id="knownBtn" class="grade known" type="button">✓ 记住了</button><button id="deleteBtn" class="grade delete" type="button">删除此卡</button></div>
@@ -38,9 +42,10 @@
 <input id="searchInput" class="search" type="search" placeholder="搜索，例如 scandal / 丑闻">
 <div id="libraryList" class="library-list"></div>
 </section>
-<section class="tools"><div><h2>数据备份</h2><p class="muted">卡片数据来自仓库；复习进度保存在本机。可导出备份，换设备后再导入。</p></div><div class="tool-actions"><button id="exportBtn" class="secondary" type="button">导出进度</button><label class="secondary file-btn">导入进度<input id="importInput" type="file" accept="application/json"></label></div></section>
+<section class="tools"><div><h2>数据备份</h2><p class="muted">卡片数据来自仓库；复习进度保存在本机。导出的是进度备份（不含词库），换设备后导入即可合并。</p></div><div class="tool-actions"><button id="exportBtn" class="secondary" type="button">导出进度</button><label class="secondary file-btn">导入进度<input id="importInput" type="file" accept="application/json"></label></div></section>
 </main>
-<footer><span>V1 · Local-first · Offline friendly</span></footer>
+<footer><span>V2 · Local-first · Offline friendly</span></footer>
+<script src="./srs.js"></script>
 <script src="./app.js"></script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 {
   "description": "English FlashCard - contextual vocabulary learning with spaced repetition",
-  "miniprogramRoot": "./",
+  "miniprogramRoot": "miniprogram/",
   "compileType": "miniprogram",
   "libVersion": "3.6.5",
   "appid": "touristappid",

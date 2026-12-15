@@ -1,2 +1,70 @@
-const CURRENT_SEED_VERSION=2;
-App({onLaunch(){const seed=require("./utils/seed.js"),stored=wx.getStorageSync("efc_cards");if(!stored||!stored.length){wx.setStorageSync("efc_cards",seed.cards);wx.setStorageSync("efc_seed_version",CURRENT_SEED_VERSION);}else{const oldVersion=Number(wx.getStorageSync("efc_seed_version")||1);if(oldVersion<CURRENT_SEED_VERSION){const existing=stored.slice(),ids=new Set(existing.map(c=>c.id)),words=new Set(existing.map(c=>(c.word||"").trim().toLowerCase()));const additions=seed.cards.filter(c=>c.releaseVersion&&c.releaseVersion>oldVersion&&!ids.has(c.id)&&!words.has((c.word||"").trim().toLowerCase())).map(c=>Object.assign({},c,{dueAt:Date.now(),stage:-1,reviewCount:0,correctCount:0}));wx.setStorageSync("efc_cards",existing.concat(additions));wx.setStorageSync("efc_seed_version",CURRENT_SEED_VERSION);}}if(!wx.getStorageSync("efc_review_log"))wx.setStorageSync("efc_review_log",[]);}});
+const seed = require("./utils/seed.js");
+const SRS = require("./utils/srs.js");
+
+const PROGRESS_KEY = "efc_progress";
+const LEGACY_CARDS_KEY = "efc_cards";
+const SEED_VERSION_KEY = "efc_seed_version";
+const LOG_KEY = "efc_review_log";
+
+function normalizeWord(word) {
+  return String(word || "").trim().toLowerCase().replace(/[·,，、]/g, " ").replace(/\s+/g, " ");
+}
+
+function toIso(value) {
+  if (!value) return null;
+  const d = value instanceof Date ? value : new Date(value);
+  return isNaN(d.getTime()) ? null : d.toISOString();
+}
+
+// 旧版把卡片内容和进度混存在 efc_cards（id 是 seed-1…）。这里按“单词”把旧进度映射到
+// 新词库的稳定 id（sha1 派生），存入 efc_progress；词卡内容之后只从 seed.js 读取。
+function migrateLegacyCardsProgress() {
+  const legacy = wx.getStorageSync(LEGACY_CARDS_KEY);
+  const out = {};
+  if (!Array.isArray(legacy)) return out;
+  const wordToId = {};
+  const idSet = {};
+  seed.cards.forEach(card => {
+    wordToId[normalizeWord(card.word)] = card.id;
+    idSet[card.id] = true;
+  });
+  legacy.forEach(card => {
+    if (!card || typeof card !== "object") return;
+    const id = wordToId[normalizeWord(card.word)];
+    if (!id || !idSet[id]) return; // 词库里已不存在的旧卡
+    const candidate = SRS.normalizeProgress({
+      stage: card.stage,
+      due: card.dueAt ? SRS.localDateStr(new Date(card.dueAt)) : null,
+      reviewCount: card.reviewCount,
+      correctCount: card.correctCount,
+      lastReviewedAt: toIso(card.lastReviewedAt),
+      lastResult: card.lastResult
+    });
+    const existing = out[id];
+    if (!existing || String(candidate.lastReviewedAt || "") > String(existing.lastReviewedAt || "")) {
+      out[id] = candidate;
+    }
+  });
+  return out;
+}
+
+function loadProgress() {
+  const stored = wx.getStorageSync(PROGRESS_KEY);
+  if (stored && typeof stored === "object" && !Array.isArray(stored)) {
+    const normalized = {};
+    Object.keys(stored).forEach(id => { normalized[id] = SRS.normalizeProgress(stored[id]); });
+    wx.setStorageSync(PROGRESS_KEY, normalized);
+    return normalized;
+  }
+  const migrated = migrateLegacyCardsProgress();
+  wx.setStorageSync(PROGRESS_KEY, migrated);
+  return migrated;
+}
+
+App({
+  onLaunch() {
+    loadProgress();
+    wx.setStorageSync(SEED_VERSION_KEY, seed.version);
+    if (!Array.isArray(wx.getStorageSync(LOG_KEY))) wx.setStorageSync(LOG_KEY, []);
+  }
+});
