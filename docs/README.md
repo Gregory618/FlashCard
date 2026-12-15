@@ -25,7 +25,8 @@
 - 词卡内容来自 `docs/data/cards.json`（公开、随仓库发布）。
 - 复习进度保存在浏览器 `localStorage`：`english-flashcard.progress.v2`，按卡片 `id` 记录 `{ stage, due, reviewCount, correctCount, lastReviewedAt, lastResult }`；`due` 为本地日期 `YYYY-MM-DD`。旧版 `...progress.v1` 首次加载时自动迁移并按当前时区校正旧到期日。
 - 删除清单保存在 `english-flashcard.deleted.v1`；删除仅在本机隐藏该卡片，不修改 GitHub 共享词库。
-- “导出进度”生成 `{ app, schemaVersion: 2, exportedAt, progress, deletedCardIds }`，不含词库。导入时按 `id` 合并进度（取 `lastReviewedAt` 较新的一条）、删除清单取并集，词库始终以仓库文件为准；旧版含 `cards` 的备份也能导入，但其中的 `cards` 会被忽略。
+- “导出进度”生成 `{ app, schemaVersion: 2, exportedAt, progress, deletedCardIds }`，不含词库。导入时按 `id` 合并进度（取 `lastReviewedAt` 较新的一条）、删除清单取并集，词库始终以仓库文件为准；旧版含 `cards` 的备份、旧字段（`known`/`missed`/`lastReviewed`）的进度也能导入并自动换算，其中 `cards` 会被忽略。
+- 与微信小程序互通：小程序首页底部“进度备份”可复制/粘贴同一格式的 JSON；把网页版导出的 JSON 文件内容复制到剪贴板即可在小程序导入，反之把剪贴板 JSON 存成 `.json` 文件后可在网页版导入。
 
 ## 删除已掌握卡片
 复习翻卡后可使用“删除此卡”，也可在词库中对单张卡片点击“删除”。删除前会二次确认。删除清单保存在本机，并随“导出进度”备份迁移到其他设备。

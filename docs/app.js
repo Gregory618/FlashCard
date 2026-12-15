@@ -137,7 +137,10 @@ async function importBackup(file){
     throw new Error('不是有效的英语闪卡进度备份。');
   }
   // 旧版备份（含 cards 字段）只取其中的 progress 与 deletedCardIds；cards 一律忽略，不回滚词库。
-  const incoming=data.progress&&typeof data.progress==='object'&&!Array.isArray(data.progress)?data.progress:{};
+  // progress 里的旧字段（known/missed/lastReviewed）由 normalizeBackupProgress 兼容转换。
+  const rawProgress=data.progress&&typeof data.progress==='object'&&!Array.isArray(data.progress)?data.progress:{};
+  const now=new Date();
+  const incoming=Migrate.normalizeBackupProgress(rawProgress,SRS.todayStr(now),Migrate.legacyIsoToday(now));
   progress=Migrate.mergeProgress(progress,incoming);
   if(Array.isArray(data.deletedCardIds)){
     data.deletedCardIds.forEach(id=>{ if(typeof id==='string'&&!deletedCardIds.includes(id)) deletedCardIds.push(id); });

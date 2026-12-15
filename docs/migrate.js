@@ -109,11 +109,40 @@
     return out;
   }
 
+  // Imported backup progress may use either the old web shape (known / missed / lastReviewed)
+  // or the current shape (reviewCount / correctCount / lastReviewedAt). Normalize both so
+  // backups exported before the refactor still import correctly.
+  function normalizeBackupProgress(raw, localToday, legacyToday) {
+    const legacy = {};
+    const modern = {};
+    let hasLegacy = false;
+    const source = raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};
+    Object.keys(source).forEach(function (id) {
+      const p = source[id];
+      if (!p || typeof p !== "object" || Array.isArray(p)) return;
+      const isLegacy = !("reviewCount" in p || "correctCount" in p || "lastReviewedAt" in p || "lastResult" in p) &&
+        ("known" in p || "missed" in p || "lastReviewed" in p);
+      if (isLegacy) {
+        legacy[id] = p;
+        hasLegacy = true;
+      } else {
+        modern[id] = p;
+      }
+    });
+    const out = {};
+    Object.keys(modern).forEach(function (id) {
+      out[id] = SRS.normalizeProgress(modern[id]);
+    });
+    if (hasLegacy) Object.assign(out, migrateWebProgressV1(legacy, localToday, legacyToday));
+    return out;
+  }
+
   return {
     normalizeWord: normalizeWord,
     legacyIsoToday: legacyIsoToday,
     migrateWebProgressV1: migrateWebProgressV1,
     migrateLegacyCards: migrateLegacyCards,
-    mergeProgress: mergeProgress
+    mergeProgress: mergeProgress,
+    normalizeBackupProgress: normalizeBackupProgress
   };
 });

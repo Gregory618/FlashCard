@@ -18,5 +18,6 @@ Page({
       progress: s.total ? Math.round(s.reviewed / s.total * 100) : 0
     });
   },
-  startReview() { wx.navigateTo({ url: "/pages/review/review" }); }
+  startReview() { wx.navigateTo({ url: "/pages/review/review" }); },
+  openBackup() { wx.navigateTo({ url: "/pages/backup/backup" }); }
 });

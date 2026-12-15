@@ -1,0 +1,1 @@
+.backup-card{padding:34rpx}.title{font-size:36rpx;font-weight:700}.desc{font-size:25rpx;line-height:1.7;margin-top:18rpx}.summary{font-size:25rpx;margin:28rpx 0 6rpx;color:#202635}.backup-card button{margin-top:22rpx}.msg{font-size:24rpx;line-height:1.6;margin-top:22rpx}.note{font-size:22rpx;line-height:1.7;margin-top:28rpx;padding:0 8rpx}
