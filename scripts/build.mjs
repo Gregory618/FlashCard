@@ -5,9 +5,11 @@
  * Generated files (never edit by hand):
  *   docs/data/cards.json        — web/PWA deck
  *   docs/srs.js                 — copy of shared/srs.js
+ *   docs/migrate.js             — copy of shared/migrate.js
  *   docs/sw.js                  — from scripts/sw.template.js, cache version auto-hashed
  *   miniprogram/utils/seed.js   — Mini Program deck
  *   miniprogram/utils/srs.js    — copy of shared/srs.js
+ *   miniprogram/utils/migrate.js— copy of shared/migrate.js
  *
  * Usage:
  *   node scripts/build.mjs           regenerate all files
@@ -125,10 +127,13 @@ function buildOutputs(data) {
     JSON.stringify({ version: data.version, title: data.title || "English FlashCard", cards: webCards }, null, 2) + "\n"
   );
 
-  // 2. Shared scheduler copies
+  // 2. Shared scheduler + migration copies
   const srsSource = normalize(fs.readFileSync(path.join(ROOT, "shared/srs.js"), "utf8"));
+  const migrateSource = normalize(fs.readFileSync(path.join(ROOT, "shared/migrate.js"), "utf8"));
   outputs.set("docs/srs.js", srsSource);
   outputs.set("miniprogram/utils/srs.js", srsSource);
+  outputs.set("docs/migrate.js", migrateSource);
+  outputs.set("miniprogram/utils/migrate.js", migrateSource);
 
   // 3. Mini Program seed
   const miniCards = data.cards.map(card => pick(card, MINI_FIELDS));
@@ -141,7 +146,7 @@ function buildOutputs(data) {
   // 4. Service Worker with content-hashed cache version (no manual bumps)
   const template = normalize(fs.readFileSync(path.join(ROOT, "scripts/sw.template.js"), "utf8"));
   const hash = crypto.createHash("sha256");
-  ["docs/index.html", "docs/styles.css", "docs/app.js", "docs/srs.js", "docs/data/cards.json", "docs/manifest.json", "docs/icon.svg"].forEach(file => {
+  ["docs/index.html", "docs/styles.css", "docs/app.js", "docs/srs.js", "docs/migrate.js", "docs/data/cards.json", "docs/manifest.json", "docs/icon.svg"].forEach(file => {
     hash.update(file + "\0");
     const content = outputs.has(file) ? outputs.get(file) : normalize(fs.readFileSync(path.join(ROOT, file), "utf8"));
     hash.update(content);

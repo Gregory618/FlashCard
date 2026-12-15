@@ -13,14 +13,17 @@ All vocabulary lives in `data/cards.source.json` (currently 86 cards). **Never e
 |---|---|
 | `data/cards.source.json` | Only place to add / edit cards |
 | `shared/srs.js` | Spaced-repetition scheduler (interval, due date, stats, date formatting) |
+| `shared/migrate.js` | Progress migration (web v1 → v2, legacy Mini Program cards → progress) and backup merge |
 | `scripts/build.mjs` | Validates the source and generates everything below |
 | `scripts/sw.template.js` | Service-worker template; cache version is content-hashed at build time |
-| `tests/srs.test.mjs` | Scheduler unit tests (`node --test tests/`) |
+| `tests/srs.test.mjs`, `tests/migrate.test.mjs` | Scheduler + migration unit tests (`node --test`) |
 | `docs/data/cards.json` | *Generated* — web deck |
 | `docs/srs.js` | *Generated* — copy of `shared/srs.js` |
+| `docs/migrate.js` | *Generated* — copy of `shared/migrate.js` |
 | `docs/sw.js` | *Generated* — from the template + asset hash |
 | `miniprogram/utils/seed.js` | *Generated* — Mini Program deck |
 | `miniprogram/utils/srs.js` | *Generated* — copy of `shared/srs.js` |
+| `miniprogram/utils/migrate.js` | *Generated* — copy of `shared/migrate.js` |
 
 ## Adding or editing a card
 
@@ -42,8 +45,8 @@ Quick check before committing: `npm run validate`.
 - **Card back:** Chinese meaning, mnemonic (`memory`), synonyms/related words and usage notes.
 - **Spaced repetition (shared by both clients):** first success → 1 day, then 2, 4, 7, 15, 30, 60 days; a forgotten card returns the next day and resets to stage −1; dashboard stats are due / reviewed / total.
 - **Local persistence:** review progress is stored per device — web in `localStorage` under `english-flashcard.progress.v2`, Mini Program in `efc_progress` — keyed by card id, separate from vocabulary content.
-- **Backup:** web "导出进度" writes `{ schemaVersion, exportedAt, progress, deletedCardIds }` (no vocabulary). Import merges by id and never rolls back the deck.
-- **Per-device deletion (web):** hidden card ids live in `english-flashcard.deleted.v1` and travel with the backup.
+- **Backup:** web "导出进度" writes `{ schemaVersion, exportedAt, progress, deletedCardIds }` (no vocabulary). Import merges by id (newer `lastReviewedAt` wins via `shared/migrate.js`) and never rolls back the deck.
+- **Per-device deletion (both clients):** web keeps hidden card ids in `english-flashcard.deleted.v1`; the Mini Program keeps them in `efc_deleted` (review page "删除此卡" after flipping, library page "删除"). Hidden only on that device, shared deck untouched, review progress kept. Web deletion travels with the web backup.
 
 ## Run locally
 

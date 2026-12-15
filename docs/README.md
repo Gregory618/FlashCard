@@ -17,7 +17,7 @@
 
 ## 数据来源（不要手改本目录下的数据文件）
 - 词库真源是仓库根目录的 `data/cards.source.json`；`docs/data/cards.json` 由 `node scripts/build.mjs` 生成。
-- 调度逻辑真源是 `shared/srs.js`；`docs/srs.js` 由构建脚本复制。
+- 调度逻辑真源是 `shared/srs.js`，迁移/合并逻辑真源是 `shared/migrate.js`；`docs/srs.js`、`docs/migrate.js` 由构建脚本复制。
 - `docs/sw.js` 由 `scripts/sw.template.js` 生成，缓存版本号按静态资源内容哈希自动更新——改了 `app.js`/`index.html`/`styles.css` 后重新跑一次构建即可，不再需要手动改 `CACHE`。
 - 当前词库 86 张（以 `data/cards.source.json` 为准）。
 
@@ -31,4 +31,4 @@
 复习翻卡后可使用“删除此卡”，也可在词库中对单张卡片点击“删除”。删除前会二次确认。删除清单保存在本机，并随“导出进度”备份迁移到其他设备。
 
 ## 缓存更新机制
-Service Worker 的缓存名由构建脚本按 `index.html / styles.css / app.js / srs.js / data/cards.json / manifest.json / icon.svg` 的内容哈希生成；任一静态资源变化都会产生新的 `docs/sw.js`，浏览器据此安装新版本并清理旧缓存。词卡 JSON 使用网络优先策略，网络不可用时才回退到缓存副本。更新缓存不会清除浏览器中的复习进度。
+Service Worker 的缓存名由构建脚本按 `index.html / styles.css / app.js / srs.js / migrate.js / data/cards.json / manifest.json / icon.svg` 的内容哈希生成；任一静态资源变化都会产生新的 `docs/sw.js`，浏览器据此安装新版本并清理旧缓存。词卡 JSON 使用网络优先策略，网络不可用时才回退到缓存副本。更新缓存不会清除浏览器中的复习进度。

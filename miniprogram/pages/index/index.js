@@ -1,5 +1,6 @@
 const seed = require("../../utils/seed.js");
 const SRS = require("../../utils/srs.js");
+const deleted = require("../../utils/deleted.js");
 
 const PROGRESS_KEY = "efc_progress";
 
@@ -8,7 +9,8 @@ Page({
   onShow() { this.refresh(); },
   refresh() {
     const progress = wx.getStorageSync(PROGRESS_KEY) || {};
-    const s = SRS.stats(seed.cards, progress, SRS.todayStr());
+    const activeCards = deleted.filterActive(seed.cards);
+    const s = SRS.stats(activeCards, progress, SRS.todayStr());
     this.setData({
       dueCount: s.due,
       totalCount: s.total,

@@ -1,5 +1,6 @@
 const DATA_URL = './data/cards.json';
 const SRS = window.SRS;
+const Migrate = window.Migrate;
 const PROGRESS_KEY = 'english-flashcard.progress.v2';
 const LEGACY_PROGRESS_KEY = 'english-flashcard.progress.v1';
 const DELETED_KEY = 'english-flashcard.deleted.v1';
@@ -18,35 +19,6 @@ function saveDeletedCards(){ localStorage.setItem(DELETED_KEY, JSON.stringify(de
 function saveProgress(){ localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress)); }
 function applyDeletedFilter(){ const removed = new Set(deletedCardIds); cards = allCards.filter(c => !removed.has(c.id)); }
 
-// v1 进度粗化为 {stage, due, known, missed, lastReviewed}，且 due 用 toISOString 计算（UTC+8 下早一天）。
-// 这里换算成 v2 结构，并按当前时区把旧 due 偏移校正回来。
-function legacyIsoDate(d){
-  return new Date(d.getFullYear(), d.getMonth(), d.getDate()).toISOString().slice(0, 10);
-}
-function migrateV1Progress(old){
-  const out = {};
-  if(!old || typeof old !== 'object') return out;
-  const now = new Date();
-  const shift = SRS.diffDays(SRS.todayStr(now), legacyIsoDate(now));
-  Object.keys(old).forEach(id => {
-    const p = old[id];
-    if(!p || typeof p !== 'object') return;
-    let due = typeof p.due === 'string' ? p.due : null;
-    if(due && shift) due = SRS.addDays(due, shift);
-    const known = Number(p.known) > 0 ? Math.floor(Number(p.known)) : 0;
-    const missed = Number(p.missed) > 0 ? Math.floor(Number(p.missed)) : 0;
-    out[id] = SRS.normalizeProgress({
-      stage: p.stage,
-      due: due,
-      reviewCount: Number(p.reviewCount) || (known + missed),
-      correctCount: Number(p.correctCount) || known,
-      lastReviewedAt: p.lastReviewedAt || p.lastReviewed || null,
-      lastResult: p.lastResult || (missed > 0 ? 'missed' : (known > 0 ? 'known' : null))
-    });
-  });
-  return out;
-}
-
 function loadProgress(){
   progress = {};
   try {
@@ -58,7 +30,11 @@ function loadProgress(){
       }
     } else {
       const legacy = localStorage.getItem(LEGACY_PROGRESS_KEY);
-      if(legacy){ progress = migrateV1Progress(JSON.parse(legacy)); saveProgress(); }
+      if(legacy){
+        const now = new Date();
+        progress = Migrate.migrateWebProgressV1(JSON.parse(legacy), SRS.todayStr(now), Migrate.legacyIsoToday(now));
+        saveProgress();
+      }
     }
   } catch { progress = {}; }
   try {
@@ -162,11 +138,7 @@ async function importBackup(file){
   }
   // 旧版备份（含 cards 字段）只取其中的 progress 与 deletedCardIds；cards 一律忽略，不回滚词库。
   const incoming=data.progress&&typeof data.progress==='object'&&!Array.isArray(data.progress)?data.progress:{};
-  Object.keys(incoming).forEach(id=>{
-    const cand=SRS.normalizeProgress(incoming[id]);
-    const cur=progress[id];
-    if(!cur || String(cand.lastReviewedAt||'')>=String(cur.lastReviewedAt||'')) progress[id]=cand;
-  });
+  progress=Migrate.mergeProgress(progress,incoming);
   if(Array.isArray(data.deletedCardIds)){
     data.deletedCardIds.forEach(id=>{ if(typeof id==='string'&&!deletedCardIds.includes(id)) deletedCardIds.push(id); });
   }
