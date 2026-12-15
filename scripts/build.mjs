@@ -31,6 +31,10 @@ const FORBIDDEN = [
   "miniprogram/utils/scheduler.js"
 ];
 
+// Line endings must never affect validation or cache hashing: Windows checkouts
+// may contain CRLF while Linux CI checks out LF.
+const normalize = text => String(text).replace(/\r\n/g, "\n");
+
 function fail(lines) {
   const list = Array.isArray(lines) ? lines : [lines];
   list.forEach(line => console.error("[build] " + line));
@@ -91,7 +95,7 @@ function validate(data) {
 function loadSource() {
   let raw;
   try {
-    raw = fs.readFileSync(path.join(ROOT, SOURCE), "utf8");
+    raw = normalize(fs.readFileSync(path.join(ROOT, SOURCE), "utf8"));
   } catch (error) {
     fail("cannot read " + SOURCE + ": " + error.message);
   }
@@ -122,7 +126,7 @@ function buildOutputs(data) {
   );
 
   // 2. Shared scheduler copies
-  const srsSource = fs.readFileSync(path.join(ROOT, "shared/srs.js"), "utf8");
+  const srsSource = normalize(fs.readFileSync(path.join(ROOT, "shared/srs.js"), "utf8"));
   outputs.set("docs/srs.js", srsSource);
   outputs.set("miniprogram/utils/srs.js", srsSource);
 
@@ -135,11 +139,12 @@ function buildOutputs(data) {
   );
 
   // 4. Service Worker with content-hashed cache version (no manual bumps)
-  const template = fs.readFileSync(path.join(ROOT, "scripts/sw.template.js"), "utf8");
+  const template = normalize(fs.readFileSync(path.join(ROOT, "scripts/sw.template.js"), "utf8"));
   const hash = crypto.createHash("sha256");
   ["docs/index.html", "docs/styles.css", "docs/app.js", "docs/srs.js", "docs/data/cards.json", "docs/manifest.json", "docs/icon.svg"].forEach(file => {
     hash.update(file + "\0");
-    hash.update(outputs.has(file) ? outputs.get(file) : fs.readFileSync(path.join(ROOT, file)));
+    const content = outputs.has(file) ? outputs.get(file) : normalize(fs.readFileSync(path.join(ROOT, file), "utf8"));
+    hash.update(content);
     hash.update("\0");
   });
   const version = hash.digest("hex").slice(0, 10);
@@ -169,7 +174,7 @@ function main() {
     const stale = [];
     outputs.forEach((expected, file) => {
       const full = path.join(ROOT, file);
-      const actual = fs.existsSync(full) ? fs.readFileSync(full, "utf8") : null;
+      const actual = fs.existsSync(full) ? normalize(fs.readFileSync(full, "utf8")) : null;
       if (actual !== expected) stale.push(file);
     });
     if (stale.length) {
