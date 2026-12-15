@@ -947,6 +947,17 @@ const seed = {
       "notes": "结构：attribute + 结果/现象 A + to + 原因 B。注意区别 contribute to（促成、导致）。",
       "image": "",
       "addedIn": 2
+    },
+    {
+      "id": "plumbing-plumber-pipe-sewer-20261216",
+      "word": "plumb · plummet · plumbing · plumber · pipe · sewer",
+      "example": "The plumber fixed the plumbing, but the sewer pipe still needs to be replaced. The stock plummeted from its high.",
+      "meaning": "plumb = 铅垂的；用铅锤测深；也可表示彻底探查。plummet = 暴跌、骤降；与 plumb 在历史上有关，源自“铅锤向下垂落”的概念。plumbing = 管道系统、水管工程；plumber = 水管工、管道工；pipe = 管子、管道；sewer = 下水道、污水管。",
+      "memory": "这一组的核心联想：plumb → 铅锤向下测深；plummet → 像铅锤一样急速向下 → 暴跌；plumbing/plumber 是现代英语中的相关词族。plumbing 不等于 sewer：plumbing 是建筑管道系统的总称，sewer 专指污水/下水系统。pipe 是一根管子。",
+      "synonyms": "",
+      "notes": "构词/词源知识点：plumb 和 plummet 在历史上有关，plumb 与拉丁语 plumbum（铅）有关；铅锤向下垂落的意象与 plummet 的“急速下降”意义有关。plumbing/plumber 与 plumb 同词源背景。不要把 pipe、sewer 当成同根词，它们只是语义相关。",
+      "image": "",
+      "addedIn": 2
     }
   ]
 };
